@@ -1,218 +1,94 @@
-# streamlit-custom-style
+# Streamlit Custom Style
 
-A reference Streamlit app showing the modern styling stack: reusable theme config, light/dark and sidebar theming, stable shared page bootstrap, minimal keyed CSS, and CI-backed regression protection.
+**Brand a Streamlit app without CSS hacks that break on the next upgrade: a sample app to copy from, and an agent skill that applies the same approach to yours.**
 
-Tested with **Streamlit 1.55.x**.
+[![Streamlit app](https://github.com/Paldom/streamlit-custom-style/actions/workflows/streamlit-app.yml/badge.svg)](https://github.com/Paldom/streamlit-custom-style/actions/workflows/streamlit-app.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![skills.sh](https://skills.sh/b/Paldom/streamlit-custom-style)](https://skills.sh/Paldom/streamlit-custom-style)
 
-## Styling layers
+| Light | Dark |
+| --- | --- |
+| ![The sample app's input page in light mode: dark blue sidebar, green primary button, red and green keyed buttons, a bordered card](docs/input-light.png) | ![The same page in dark mode, with the same readable button labels](docs/input-dark.png) |
 
-This repo demonstrates four styling layers, ordered from most stable to least:
+🎨 **one theme file** → 🧩 **one setup function** → ✂️ **a few scoped CSS rules, only where the theme cannot reach**
 
-| Level | Technique | Stability | Where |
-|-------|-----------|-----------|-------|
-| 1 | Native theme config | Highest | `.streamlit/brand-theme.toml` |
-| 2 | Shared bootstrap (`st.set_page_config`, `st.logo`) | High | `helpers.py` |
-| 3 | Keyed CSS (`.st-key-*`) | Medium | `assets/styles.css` |
-| 4 | DOM-targeted CSS / framework injection | Lowest | avoid unless necessary |
+For developers whose Streamlit app has to look like their company's product. Most styling snippets online target Streamlit's internal class names, and those change with every release. Streamlit's own theme options now cover fonts, colors, dark mode, sidebar, charts and spacing, so very little CSS is left to write. Checked with Streamlit 1.69.
 
-**Use layer 1 for everything you can. Drop to layer 3 only for custom component variants that config cannot express. Avoid layer 4.**
+## What you get
 
-## 1. Theme config (layer 1)
+- 🎨 **A brand in one file.** Colors, self-hosted fonts, radii, chart palettes, dark mode and a separate sidebar scheme in a TOML file you can share between apps.
+- 🛟 **Styling that survives upgrades.** The only CSS uses `.st-key-*`, a class name your own code controls.
+- ♿ **Buttons and links people can read.** The palette is measured in light and dark mode. Streamlit keeps button labels white, so a bright brand color fails there.
+- 🔒 **Fonts from your own server.** No request to a font CDN, so no visitor addresses sent to one.
+- 🤖 **An agent that knows all this.** Ask for "a dark sidebar and our brand colors" and it edits the theme instead of adding CSS.
 
-All colors, fonts, borders, chart palettes, light/dark modes, and sidebar theming are defined in a reusable theme file:
-
-`.streamlit/config.toml` references the theme:
-
-```toml
-[server]
-enableStaticServing = true
-
-[theme]
-base = ".streamlit/brand-theme.toml"
-```
-
-`.streamlit/brand-theme.toml` contains the full visual system:
-
-```toml
-[theme]
-base = "light"
-font = "Manrope, sans-serif"
-primaryColor = "#5FB79B"
-backgroundColor = "#FFFFFF"
-textColor = "#12283F"
-# ... full token set including sidebar, dark mode, chart colors
-```
-
-This file can be shared across multiple apps for consistent branding.
-
-### Custom fonts
-
-Fonts are self-hosted in `static/fonts/` and loaded natively:
-
-```toml
-[[theme.fontFaces]]
-family = "Manrope"
-url = "app/static/fonts/Manrope-VariableFont_wght.ttf"
-style = "normal"
-```
-
-This avoids Google Fonts CDN dependencies and the privacy/compliance risks they carry.
-
-### Light/dark themes
-
-Both are defined in `brand-theme.toml`:
-
-```toml
-[theme]
-primaryColor = "#5FB79B"
-backgroundColor = "#FFFFFF"
-
-[theme.dark]
-primaryColor = "#7CCDB1"
-backgroundColor = "#0E1117"
-```
-
-Users can switch between them in the Streamlit settings menu.
-
-### Sidebar theming
-
-```toml
-[theme.sidebar]
-backgroundColor = "#12283F"
-textColor = "#F8FAFC"
-```
-
-## 2. Shared bootstrap (layer 2)
-
-Every page calls `init_page()` from `helpers.py`, which centralizes:
-
-- `st.set_page_config()` with per-page title
-- CSS loading via `st.html()` (not `st.markdown(..., unsafe_allow_html=True)`)
-- `st.logo()` for sidebar branding
-
-```python
-from helpers import init_page
-init_page(page_title="Input Elements")
-```
-
-## 3. Keyed CSS (layer 3)
-
-Custom component variants use Streamlit's `key` parameter, which generates a stable `.st-key-*` CSS class:
-
-```python
-st.button("Warning", key="warning")
-st.button("Success", key="success")
-st.button("Outline", key="outline")
-
-with st.container(key="card"):
-    st.write("Card content")
-```
-
-```css
-.st-key-warning button {
-  background-color: #C14545;
-  color: #FFFFFF;
-}
-```
-
-This is the most stable CSS approach because the `key` attribute is user-controlled and won't change with Streamlit upgrades.
-
-## Logo
-
-```python
-st.logo("images/logo.svg", icon_image="images/logo_closed.svg")
-```
-
-## Buttons
-
-Streamlit supports `primary`, `secondary`, and `tertiary` button types natively. Use keyed CSS only for additional brand variants (warning, success, outline).
-
-## Claude Code skill
-
-This repo includes a Claude Code skill (`.claude/skills/streamlit-custom-style/`) that teaches Claude how to style Streamlit apps using this layered approach. The skill activates automatically when you ask Claude to style, theme, brand, or customize a Streamlit app's appearance.
-
-It covers:
-
-- Choosing the right styling layer for the job
-- Theme TOML configuration (colors, fonts, dark mode, sidebar, chart palettes)
-- Self-hosting fonts
-- Shared page bootstrap with `init_page()`
-- Scoped CSS patterns using `.st-key-*` selectors
-- Common pitfalls to avoid (hashed classes, global selectors, `unsafe_allow_html`)
-
-### Install the skill
-
-The skill is published via [skills.sh](https://skills.sh) and works with any agent that supports the [Agent Skills](https://agentskills.io) spec (Claude Code, Cursor, Codex, etc.). Install with:
+## Use the skill
 
 ```bash
-# Install just this skill (per-project)
-npx skills add Paldom/streamlit-custom-style --skill streamlit-custom-style
-
-# Or install globally for all projects
-npx skills add Paldom/streamlit-custom-style --skill streamlit-custom-style -g
+npx skills add Paldom/streamlit-custom-style
 ```
 
-List available skills in the repo before installing:
+It works with any agent that reads [Agent Skills](https://agentskills.io), such as Claude Code, Codex or Cursor. Then ask in plain words:
 
-```bash
-npx skills add Paldom/streamlit-custom-style --list
+```text
+use our brand colors #E63946 and #1D3557 and the Inter font
+make the sidebar dark and let users switch to dark mode
+I need a red delete button next to the normal ones
+remove the empty space at the top of the page
 ```
 
-## Run the app
+## Run the sample app
+
+You need Python 3.11 or newer.
 
 ```bash
+git clone https://github.com/Paldom/streamlit-custom-style.git
+cd streamlit-custom-style
 pip install -r requirements.txt
 streamlit run Home.py
 ```
 
-## Run tests
+`pytest tests/` opens every page once and fails on an exception.
 
-```bash
-pytest tests/
+## Which layer for what
+
+Use the first one that can do the job.
+
+| Layer | Where | Survives upgrades | Use it for |
+| --- | --- | --- | --- |
+| 1. Theme options | `.streamlit/brand-theme.toml` | Yes | Colors, fonts, sizes, borders, spacing, charts, dark mode, sidebar |
+| 2. Shared setup | `init_page()` in `helpers.py` | Yes | Page title, icon, logo, loading the CSS file |
+| 3. Keyed CSS | `assets/styles.css`, only `.st-key-*` | Mostly | An extra button color, a card around a container |
+| 4. Streamlit's own markup | nowhere | No | Avoid it |
+
+| I want to | Do this |
+| --- | --- |
+| Change the colors | `primaryColor`, `backgroundColor`, `textColor`, `linkColor` |
+| Add a font | `[[theme.fontFaces]]`, the file in `static/fonts/`, and `enableStaticServing = true` |
+| Style the sidebar or dark mode | `[theme.sidebar]`, `[theme.dark]`, `[theme.dark.sidebar]` |
+| Brand the charts | `chartCategoricalColors` and its sequential and diverging versions |
+| Close the gap at the top | `paddingTop` (Streamlit 1.66 or newer) |
+| Get a red or green button | `st.button("Delete", key="warning")` and one `.st-key-warning button` rule |
+| See every option your version has | `streamlit config show` |
+
+Streamlit's built-in charts read the palette by themselves. Plotly, Altair and Matplotlib figures need their own template with the same colors.
+
+## Limits
+
+- **Pin the minor version** (`streamlit>=1.69,<1.70`) and look at the app before you upgrade. Even theme defaults change: 1.67 gave Streamlit new default colors.
+- **Not white-label.** Streamlit's own menu and some of its branding stay.
+- **The palette is an example.** Bring your own colors, and check white text on `primaryColor` for a contrast of at least 4.5:1.
+
+## What is in the repo
+
+```
+.claude/skills/streamlit-custom-style/   the skill, an annotated theme template, CSS patterns
+.streamlit/                              config.toml and the brand theme
+Home.py, pages/, helpers.py              the sample app
+assets/styles.css                        all the CSS there is
+tests/                                   smoke tests, also run in CI
 ```
 
-## Project structure
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). Issues and pull requests are welcome.
 
-```
-.streamlit/
-  config.toml              # Project config, references brand-theme.toml
-  brand-theme.toml         # Reusable theme: colors, fonts, dark mode, sidebar
-assets/
-  styles.css               # Tiny scoped CSS, only .st-key-* rules
-static/
-  fonts/
-    Manrope-VariableFont_wght.ttf
-images/
-  logo.svg
-  logo_closed.svg
-helpers.py                 # Shared init_page() bootstrap
-Home.py                    # Main page
-pages/
-  01_Text.py               # Typography showcase
-  02_Input.py              # Input widgets + keyed button variants
-  03_Data.py               # DataFrames, tables, metrics
-  04_Chart.py              # Charts (inherit theme colors)
-  05_Chat.py               # Native chat components
-  06_Status.py             # Alerts, progress, spinner
-tests/
-  test_smoke.py            # AppTest smoke tests
-.github/workflows/
-  streamlit-app.yml        # CI with Streamlit App Action
-```
-
-## Considerations
-
-- **CSS injection is an escape hatch, not a foundation.** Even `st.html()` is not guaranteed stable across DOM changes. Keep injected CSS minimal and scoped.
-- **Streamlit branding is not fully removable.** This repo does not claim white-label behavior.
-- **Version upgrades may break CSS.** Pin your Streamlit version and run tests before upgrading.
-- **Self-host fonts for privacy.** External font CDNs transmit user IP addresses.
-- **Third-party styling libraries** like `st_yled` can complement this approach but are not required.
-- **Adopt a full brand system only when you actually need it.** A complete brand pack (curated palette + paired type families + logo set + light/dark variants) raises the floor for a polished, on-brand app — but only if that brand is yours. For a generic showcase or internal tool, a simple primary color + one self-hosted font is enough. Don't import another org's design tokens; lift the *structure* (chart palettes in TOML, sidebar/dark variants, scoped CSS) and fill in your own values.
-- **Keep chart styling in TOML for native charts.** `st.line_chart` / `st.bar_chart` / `st.area_chart` pick up `chartCategoricalColors` automatically. Only add a Python chart-theme helper (e.g. a Plotly template) when the app calls Plotly, Altair, or Matplotlib directly — and have it read from the same palette to keep one source of truth.
-- **One branding entry point.** Logos and favicons go through `init_page()` + `st.logo()`. Don't introduce a parallel `apply_branding()` bootstrap — swap asset paths inside `init_page()` instead.
-
-## Future direction
-
-- [brand.yml support](https://github.com/streamlit/streamlit/issues/13025) may eventually replace TOML theme files
-- [st.set_theme()](https://github.com/streamlit/streamlit/pull/14179) enables runtime theme switching
-- [Components v2](https://docs.streamlit.io/develop/concepts/custom-components) is the recommended path for truly custom UI elements
+[MIT](LICENSE)

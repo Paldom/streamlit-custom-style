@@ -1,11 +1,12 @@
 from pathlib import Path
+
 import streamlit as st
 
 
 def _load_css(path: str | Path = "assets/styles.css") -> None:
     css_path = Path(path)
     if css_path.exists():
-        st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+        st.html(css_path)  # a Path to a .css file is wrapped in <style> tags
 
 
 def init_page(

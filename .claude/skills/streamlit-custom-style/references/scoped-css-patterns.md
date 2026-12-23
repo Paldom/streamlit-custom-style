@@ -36,9 +36,9 @@ st.button("Approve", key="success")
 
 ```css
 .st-key-success button {
-  background-color: #228B5D;
+  background-color: #1F8055;
   color: #FFFFFF;
-  border-color: #228B5D;
+  border-color: #1F8055;
 }
 .st-key-success button:hover {
   background-color: #1C734D;
@@ -116,7 +116,8 @@ st.text_input("Search", key="compact-input")
 3. **Keep colors consistent** with your brand-theme.toml values.
 4. **Keep the file small.** If it grows past ~50 rules, reconsider whether some can move to theme config.
 5. **Target the inner element.** For buttons: `.st-key-x button`. For inputs: `.st-key-x input`. The `.st-key-x` class is on the wrapper, not the widget itself.
-6. **Use `!important` sparingly.** It's usually not needed with `.st-key-*` selectors since they have sufficient specificity.
+6. **Check contrast.** Button text and links need 4.5:1 against their background (WCAG AA). Brand colors often fail as text: `#5FB79B` with white is 2.4:1, fine for a chart, not for a link or a button with a white label.
+7. **Use `!important` sparingly.** It's usually not needed with `.st-key-*` selectors since they have sufficient specificity.
 
 ## Anti-patterns
 

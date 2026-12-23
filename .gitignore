@@ -1,4 +1,8 @@
 __pycache__
 .DS_Store
+.local/
+.streamlit/secrets.toml
 
-.local
+# Browser-tool output and the third-party skill used while developing
+.playwright-cli/
+.claude/skills/playwright-cli/

@@ -1,8 +1,13 @@
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def run_page(path: str):
-    at = AppTest.from_file(path)
+    # Absolute: AppTest resolves a relative path against the file that calls it.
+    at = AppTest.from_file(str(ROOT / path), default_timeout=30)
     at.run()
     assert not at.exception
     return at

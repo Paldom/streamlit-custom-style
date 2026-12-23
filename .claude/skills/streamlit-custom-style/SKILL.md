@@ -3,7 +3,7 @@ name: streamlit-custom-style
 description: How to custom-style a Streamlit application with a modern, stable theming stack — reusable theme TOML files, self-hosted fonts, light/dark modes, sidebar theming, chart palettes, shared page bootstrap, and scoped CSS for custom component variants. Use this skill PROACTIVELY whenever the user wants to style, theme, brand, or customize the appearance of a Streamlit app — including changing colors, fonts, buttons, sidebar look, dark mode, chart colors, or adding custom CSS. Also use when the user mentions config.toml theming, Streamlit design systems, or asks how to make a Streamlit app look professional/branded. Even if the user only asks about one aspect (e.g. "change the sidebar color"), apply this skill because the answer depends on which styling layer is appropriate.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Streamlit Custom Styling
@@ -53,7 +53,13 @@ See `references/brand-theme-template.toml` for the full annotated template with 
 
 **Chart palettes:** `chartCategoricalColors`, `chartSequentialColors`, `chartDivergingColors`
 
-**Semantic colors:** `redColor`, `orangeColor`, `yellowColor`, `greenColor`, `blueColor`, `violetColor`, `grayColor`
+**Semantic colors:** `redColor`, `orangeColor`, `yellowColor`, `greenColor`, `blueColor`, `violetColor`, `grayColor`. Streamlit derives the text and background colors of alerts and badges from them; override with `redTextColor`, `redBackgroundColor` and so on only when a derived pair is hard to read.
+
+**Sizes and spacing:** `headingFontSizes`, `headingFontWeights`, `codeFontSize`, `metricValueFontSize`, `paddingTop` and `paddingBottom` (1.66+). `paddingTop` replaces the most common CSS hack, shrinking the gap above the first element.
+
+Not sure a token exists in the installed version? `streamlit config show` prints every option with its default. An unknown key is ignored, so a typo looks like "the theme does not work".
+
+**Contrast:** a brand color is often too light for text. Links on the page and the white label on a primary button need 4.5:1 (WCAG AA). Keep the bright brand color for charts and the logo, and use a darker shade of it for `primaryColor` and `linkColor`.
 
 **DataFrame:** `dataframeHeaderBackgroundColor`, `dataframeBorderColor`
 
@@ -78,17 +84,17 @@ Define both in the theme file. Users can switch in the Streamlit settings menu:
 
 ```toml
 [theme]
-primaryColor = "#5FB79B"
+primaryColor = "#2A7A62"
 backgroundColor = "#FFFFFF"
 textColor = "#12283F"
 
 [theme.dark]
-primaryColor = "#7CCDB1"
+primaryColor = "#2A7A62"
 backgroundColor = "#0E1117"
 textColor = "#F8FAFC"
 ```
 
-Tip: lighten the primary color slightly for dark mode to maintain contrast.
+Do not lighten `primaryColor` for dark mode. Streamlit prints a white label on primary buttons in both modes (checked on 1.69), so it needs 4.5:1 against white, and 3:1 against the dark background to be seen. `#2A7A62` has 5.2 and 3.7; the lighter `#7CCDB1` leaves the label at 1.9.
 
 ### Sidebar theming
 
@@ -131,7 +137,7 @@ import streamlit as st
 def _load_css(path: str | Path = "assets/styles.css") -> None:
     css_path = Path(path)
     if css_path.exists():
-        st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+        st.html(css_path)  # a Path to a .css file is wrapped in <style> tags
 
 
 def init_page(
@@ -153,9 +159,10 @@ def init_page(
 ```
 
 Key details:
-- Use `st.html()` for CSS injection, not `st.markdown(..., unsafe_allow_html=True)`. It's cleaner and the recommended approach.
-- `st.logo()` supports a separate `icon_image` for the collapsed sidebar state.
-- Every page should call `init_page(page_title="Page Name")` as its first action.
+- Use `st.html()` for CSS injection, not `st.markdown(..., unsafe_allow_html=True)`. Pass a `pathlib.Path`; a path given as a string is treated as HTML text. Never pass it user input.
+- `st.logo()` supports a separate `icon_image` for the collapsed sidebar state, and a pixel `size` since 1.68.
+- With a `pages/` folder, every page calls `init_page(page_title="Page Name")` as its first action.
+- With `st.navigation`, call `init_page()` once in the entrypoint file: it runs on every rerun, around each page, so the pages themselves need nothing. Prefer this for a new multipage app.
 - **Wire logo and favicon through `init_page()` — don't add a parallel `apply_branding()` or `setup_brand()` bootstrap.** A second entry point invites drift (two places to update fonts, two places to register the logo). If you adopt a new brand asset set, swap the file paths inside `init_page()` and the theme TOML; keep the bootstrap shape.
 
 ## Layer 3: Scoped CSS
@@ -240,7 +247,9 @@ requirements.txt           # Pin streamlit to a minor version
 
 ## Version discipline
 
-Pin Streamlit to a minor version range (e.g., `streamlit>=1.55,<1.56`). CSS selectors and DOM structure can change between minor versions, so test before upgrading.
+Pin Streamlit to a minor version range (e.g., `streamlit>=1.69,<1.70`). CSS selectors and DOM structure can change between minor versions, and so can defaults: 1.67 changed the default light and dark colors and turned borders on. Set the colors you care about explicitly, and look at the app before upgrading.
+
+Last checked on 2026-12-23 with Streamlit 1.69: every token named here exists.
 
 ## Quick decision guide
 
@@ -256,4 +265,5 @@ Pin Streamlit to a minor version range (e.g., `streamlit>=1.55,<1.56`). CSS sele
 | Make a card container | `st.container(key="card")` + `.st-key-card` CSS |
 | Style widget borders | `showWidgetBorder = true` + `borderColor` in theme |
 | Set button shape | `buttonRadius = "full"` or `"md"` or `"none"` |
-| Adjust heading size | `headingFont`, and heading size tokens if available |
+| Adjust heading size | `headingFontSizes` |
+| Remove the empty space at the top | `paddingTop` (1.66+), not CSS |

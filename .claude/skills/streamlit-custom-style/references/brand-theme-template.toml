@@ -31,14 +31,14 @@ baseFontSize = 16                     # Root font size in pixels
 baseFontWeight = 400                  # Root font weight
 
 # Core colors
-primaryColor = "#5FB79B"              # Buttons, links, interactive elements
+primaryColor = "#2A7A62"              # Buttons, active widgets. Labels on it are white: keep 4.5:1
 backgroundColor = "#FFFFFF"           # Main content area background
 secondaryBackgroundColor = "#F6F8FA"  # Sidebar, widget backgrounds
 textColor = "#12283F"                 # Primary text color
 
 # Additional colors
-linkColor = "#5FB79B"                 # Hyperlink color
-linkUnderline = false                 # Underline links?
+linkColor = "#2A7A62"                 # Hyperlink color
+linkUnderline = false                 # Underline links? true is safer when color alone marks them
 codeTextColor = "#12283F"             # Code text color
 codeBackgroundColor = "#F6F8FA"       # Code block background
 
@@ -48,6 +48,12 @@ showWidgetBorder = true              # Show borders on input widgets
 showSidebarBorder = true             # Show border between sidebar and content
 baseRadius = "full"                  # Border radius: "none", "sm", "md", "lg", "full"
 buttonRadius = "full"                # Button-specific radius
+
+# Spacing and sizes (optional)
+# paddingTop = "3rem"                 # Gap above the first element (Streamlit 1.66+; default about 6rem)
+# paddingBottom = "3rem"
+# headingFontSizes = ["2.5rem", "2rem", "1.5rem"]   # h1, h2, h3 ...
+# metricValueFontSize = "2.25rem"     # The number in st.metric
 
 # DataFrame styling
 dataframeHeaderBackgroundColor = "#EEF3F7"
@@ -59,10 +65,12 @@ chartSequentialColors = ["#F0FAF6", "#D8F1E7", "#B9E4D3", "#92D2B8", "#5FB79B"]
 chartDivergingColors = ["#D96B6B", "#F3D6D6", "#F6F8FA", "#D6ECE4", "#5FB79B"]
 
 # Semantic colors (used by st.success, st.error, st.warning, etc.)
+# Streamlit derives the matching text and background colors from each one. Set
+# redTextColor / redBackgroundColor (and so on) only when the derived pair is hard to read.
 redColor = "#C14545"
 orangeColor = "#CC7A00"
 yellowColor = "#A87900"
-greenColor = "#228B5D"
+greenColor = "#1F8055"
 blueColor = "#2F6FDE"
 violetColor = "#7457D8"
 grayColor = "#61707D"
@@ -79,10 +87,11 @@ showWidgetBorder = true
 
 # --- Dark Theme ---
 # Users can switch to dark mode in the Streamlit settings menu.
-# Tip: lighten primaryColor slightly for dark backgrounds.
+# Do not lighten primaryColor here: Streamlit keeps the button label white, so a
+# lighter green makes it unreadable. Aim for 4.5:1 with white and 3:1 with the background.
 
 [theme.dark]
-primaryColor = "#7CCDB1"              # Slightly lighter green
+primaryColor = "#2A7A62"              # Same as light: button labels stay white in dark mode
 backgroundColor = "#0E1117"
 secondaryBackgroundColor = "#1A2230"
 textColor = "#F8FAFC"

@@ -16,9 +16,9 @@
 
 /* Success button variant */
 .st-key-success button {
-  background-color: #228B5D;
+  background-color: #1F8055;
   color: #FFFFFF;
-  border-color: #228B5D;
+  border-color: #1F8055;
 }
 
 .st-key-success button:hover {

@@ -13,11 +13,11 @@ font = "Manrope, sans-serif"
 headingFont = "Manrope, sans-serif"
 codeFont = "monospace"
 
-primaryColor = "#5FB79B"
+primaryColor = "#2A7A62"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F6F8FA"
 textColor = "#12283F"
-linkColor = "#5FB79B"
+linkColor = "#2A7A62"
 linkUnderline = false
 codeTextColor = "#12283F"
 codeBackgroundColor = "#F6F8FA"
@@ -35,7 +35,7 @@ chartDivergingColors = ["#D96B6B", "#F3D6D6", "#F6F8FA", "#D6ECE4", "#5FB79B"]
 redColor = "#C14545"
 orangeColor = "#CC7A00"
 yellowColor = "#A87900"
-greenColor = "#228B5D"
+greenColor = "#1F8055"
 blueColor = "#2F6FDE"
 violetColor = "#7457D8"
 grayColor = "#61707D"
@@ -48,7 +48,7 @@ linkColor = "#8AD7BF"
 showWidgetBorder = true
 
 [theme.dark]
-primaryColor = "#7CCDB1"
+primaryColor = "#2A7A62"
 backgroundColor = "#0E1117"
 secondaryBackgroundColor = "#1A2230"
 textColor = "#F8FAFC"

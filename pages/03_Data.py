@@ -1,6 +1,7 @@
-import streamlit as st
-import pandas as pd
 import numpy as np
+import pandas as pd
+import streamlit as st
+
 from helpers import init_page
 
 init_page(page_title="Data Elements")
@@ -15,7 +16,7 @@ df = pd.DataFrame(
 )
 
 st.subheader("DataFrame")
-st.dataframe(df, use_container_width=True)
+st.dataframe(df, width="stretch")
 
 st.subheader("Table")
 st.table(df.head())
